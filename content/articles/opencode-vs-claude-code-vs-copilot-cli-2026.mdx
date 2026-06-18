@@ -1,0 +1,158 @@
+---
+title: "OpenCode vs Claude Code vs Copilot CLI: Which Terminal AI Agent Wins in 2026?"
+slug: opencode-vs-claude-code-vs-copilot-cli-2026
+date: 2026-06-14
+updated: 2026-06-14
+author: kyrylo
+topic: AI
+excerpt: "We tested all three terminal AI agents head-to-head. Here's which one actually belongs in your workflow."
+---
+
+The IDE plugin era is quietly ending. Not because inline completion stopped working — it works fine — but because the unit of work changed. In 2025 you asked an assistant to finish a line. In 2026 you hand an agent a ticket and it edits twelve files, runs the test suite, reads the failures, and fixes its own mistakes before it reports back. That loop doesn't live in an editor sidebar. It lives in your shell.
+
+There's also a boring infrastructure reason. The serious teams I know stopped coding on their laptops. They SSH into a remote dev container or a Codespace they didn't provision, and they edit with whatever is on the box. A VS Code extension is useless there. A binary you can `curl` into any terminal is not.
+
+So the real fight in 2026 isn't Cursor vs Copilot. It's which terminal-native agent earns a permanent place in your `PATH`. I've spent the last few months living in all three — OpenCode, Claude Code, and GitHub Copilot CLI — on real European codebases with real compliance constraints. Here's the honest version.
+
+<PullQuote>The real fight in 2026 isn't Cursor vs Copilot. It's which terminal-native agent earns a permanent place in your PATH.</PullQuote>
+
+## OpenCode: the open-source agent that ate the leaderboard
+
+OpenCode is a terminal coding agent written in Go, originally from the SST / terminal.shop crew and now maintained under the Anomaly org. It runs in your shell. No VS Code extension, no JetBrains plugin, no web UI by design.
+
+The numbers are genuinely hard to ignore. It crossed **160K GitHub stars** — by mid-2026 it's the most-starred open-source coding agent, ahead of Gemini CLI and Codex CLI — and the project reports roughly **7.5 million developers using it monthly**. Stars are a vanity metric until they aren't; at this scale they track real adoption, and real adoption means the issues get fixed and the model adapters stay current.
+
+<StatRow>
+  <Stat value="160K" label="GitHub Stars" sub="Most-starred coding agent" />
+  <Stat value="7.5M" label="Monthly Active Users" />
+  <Stat value="75+" label="Model Providers" sub="Including local via Ollama" />
+</StatRow>
+
+### Why the architecture matters
+
+The thing OpenCode got right is decoupling. Your editor talks to files on disk; OpenCode sits in the terminal between those files and whatever model you point it at — 75+ providers, from Anthropic and OpenAI to Gemini, DeepSeek, or a local model via Ollama. You are not married to one vendor's pricing or one vendor's outage.
+
+It's also the only tool in this comparison with deep **LSP integration** that actually feeds back into the loop. The agent reads language-server diagnostics mid-task and self-corrects before it hands you broken code. On a TypeScript monorepo with strict mode, that feedback loop is the difference between "looks plausible" and "actually compiles." It's a real edge, and proprietary tools don't match it yet.
+
+### Where it hurts
+
+I'm not going to pretend this is free of pain.
+
+It's **slow**. Published benchmarks put OpenCode around 78% slower than Claude Code on the *same underlying model* — the defaults prioritise thoroughness over latency, and Anthropic has clearly spent more engineering on speed. You feel it on every turn.
+
+The **privacy story has a hole**. The community flagged that OpenCode sends prompts to its cloud to generate session titles — even when you're running a fully local model. For a tool sold partly on an air-gapped pitch, that's an awkward default you have to go disable. Track the open issue if offline purity matters to you.
+
+<Insight>
+**Watch out:** Even when running a fully local model, OpenCode's default config phones home to generate session titles. Disable this before processing any client code or sensitive data. Check the project's open issues for the current toggle.
+</Insight>
+
+It's also **heavy** (1GB+ RAM for the TUI layer is commonly reported), and the release cadence is aggressive enough that the bleeding-edge version occasionally bites you. And one practical trap for Europeans optimising cost: Anthropic explicitly prohibits using a Claude Pro or Max subscription through third-party tools like OpenCode. If you want Claude *inside* OpenCode, you pay API rates or route through a cloud provider — you can't smuggle your €17 subscription in.
+
+## Claude Code: the polished one, with a real EU escape hatch
+
+Claude Code is Anthropic's own CLI agent. The repo (`anthropics/claude-code`, ~131K stars) is proprietary — that star count is people filing issues against a closed tool, not contributing to it. Worth keeping the distinction straight when someone waves star counts around.
+
+What you're paying for is quality and polish. On the latest Opus model, Anthropic leads SWE-bench Verified (88.6% at time of writing). On Terminal-Bench 2.1 — the benchmark that actually measures driving a terminal to completion — Claude Code sits second at 78.9%, behind Codex CLI on GPT-5.5 (83.4%). So it's not the absolute top terminal score anymore, but it's close, and in daily use it's the one that feels *engineered*: fast turns, sane defaults, a genuinely good 1M-token context window that holds a real monorepo without you babysitting which files are loaded.
+
+<StatRow>
+  <Stat value="88.6%" label="SWE-bench Verified" sub="Best-in-class on Opus" />
+  <Stat value="1M" label="Token Context Window" sub="Full monorepo support" />
+  <Stat value="$20" label="Per Month (Pro)" sub="$100 for Max 5×" />
+</StatRow>
+
+### Pricing, and the part nobody reads
+
+Claude Code is bundled into your Claude subscription. Pro is **$20/month** (or $17 billed annually), Max 5x is **$100**, Max 20x is **$200**. There's no standalone "Claude Code" price and no free tier.
+
+The catch is the **five-hour rolling session window** plus weekly caps. Anthropic stopped publishing fixed message limits, so ignore any blog quoting "45 messages per 5 hours" — that's stale 2025 data. The honest rule: Pro covers focused daily coding; if you hit the cap before lunch most days, that's your signal to move to Max. Power users doing full-day agentic refactors will exhaust Pro and should budget for Max 5x.
+
+### The reason it matters in Europe
+
+Here's the under-reported part. Claude Code is the one mainstream agent that gives an individual or small team a real **EU data-residency path without an enterprise contract**. Set `CLAUDE_CODE_USE_BEDROCK=1` (or the Vertex / Foundry equivalent) and your inference routes through AWS Bedrock in Frankfurt, Google's platform in `europe-west3`, or Microsoft Foundry — processing stays in-region. You need a cloud account, but you don't need to be a 500-seat enterprise. I'll come back to why that's decisive.
+
+<Terminal title="~/.bashrc">
+{"export CLAUDE_CODE_USE_BEDROCK=1\nexport AWS_REGION=eu-central-1  # Frankfurt\nexport AWS_PROFILE=your-profile"}
+</Terminal>
+
+## GitHub Copilot CLI: the enterprise default that just got more expensive
+
+Copilot CLI is Microsoft's terminal play, and its real strength is gravity. If your org already lives on GitHub — Actions, PRs, Issues, SSO — Copilot is sitting in the room already. It speaks fluent GitHub: PR summaries, repo reasoning, agent mode, and now a terminal surface, all on one bill, with model choice across GPT-5.x, Claude, and Gemini.
+
+For a team that just wants *an* agent approved through existing procurement, that frictionlessness is worth a lot. Don't underrate it.
+
+### The June 1 problem
+
+On **June 1, 2026**, GitHub scrapped flat premium-request billing and moved every plan to usage-based **GitHub AI Credits** (1 credit = $0.01, metered on input, output, and cached tokens). Code completions and Next Edit Suggestions stay unlimited; everything agentic — chat, agent mode, CLI, code review — now burns credits.
+
+The developer reaction was not warm. The announcement thread collected hundreds of complaints and nearly a thousand downvotes, and within hours of go-live people reported torching a month's credits in a morning of agent work. Plan prices held (Pro $10, Pro+ $39, the new Copilot Max $100), but for power users a predictable subscription quietly became a meter that spikes. If you run agents hard, model your burn before you commit — this is the worst-fit pricing in the comparison for heavy terminal use.
+
+<Insight>
+**Before you commit to Copilot for agent work:** run a one-week trial with AI Credits turned on and track your daily spend. Multiple developers reported burning a full month's credit budget in a single morning of agentic refactoring after the June 1 change.
+</Insight>
+
+### The other limitation
+
+Copilot's agentic features are excellent *when they're available to you*. On a standard Pro plan with no data-residency enforcement, your prompts and code can be processed in the US. EU residency exists — but only on **GitHub Enterprise Cloud with Data Residency** (the "Proxima" / `ghe.com` tier), opt-in, admin-enabled, and priced for enterprises. The individual European developer doesn't get it.
+
+## Head-to-head
+
+A few of these cells carry more weight than the rest. Read "EU data residency" and "pricing model" before you read "model quality."
+
+| | **OpenCode** | **Claude Code** | **Copilot CLI** |
+|---|---|---|---|
+| **Setup friction** | Low — single binary, BYO key | Low — but needs a paid Claude plan or cloud key | Lowest *if* already on GitHub; SSO handles auth |
+| **Model quality** | Whatever you point it at (best-in-class possible) | Frontier Opus; #2 on Terminal-Bench 2.1 | Model choice (GPT-5.x / Claude / Gemini) |
+| **Context window** | Model-dependent | ~1M tokens, handles monorepos well | Model-dependent |
+| **Pricing model** | Free tool, you pay token costs (BYOK) | $20 Pro / $100 Max 5x / $200 Max 20x; session caps | Usage-based AI Credits since June 1 — spikes under load |
+| **Speed** | Slow (~78% slower than Claude Code, same model) | Fastest of the three | Fast |
+| **Offline / local** | Yes (Ollama) — minus a cloud session-title leak | No | No |
+| **EU data residency** | Yes, if you point it at an EU endpoint or run local | Yes — Bedrock/Vertex/Foundry Frankfurt, no enterprise contract needed | Enterprise-only (GHEC Data Residency), opt-in |
+| **Licence** | MIT, fully auditable | Proprietary | Proprietary |
+
+## The EU angle: who actually keeps your code in-region
+
+This is where a comparison written for European engineers has to stop being polite. GDPR Article 28 means that the moment business code or personal data touches a model, you need a Data Processing Agreement and a defensible answer to *where inference happens*. "We use SCCs and the data goes to the US" is a position you can hold, but only with legal sign-off — it is not a default you should back into.
+
+**Copilot** is the most enterprise-credentialed on paper and the most restrictive in practice. EU residency is real but locked behind GitHub Enterprise Cloud with Data Residency. A three-person startup in Hamburg on Copilot Pro does not get it — their prompts may be processed in the US. The compliance story is built for the org with a procurement team, not for the working developer.
+
+**Claude Code** is the quiet winner here, and it surprised me. The CLI inherits Anthropic's hyperscaler backends, so a small team can flip one environment variable and route inference through Frankfurt on AWS or GCP. You still need Team tier (5 seats minimum) for the DPA itself — Free and Pro are consumer products with no DPA, so don't run client data through them — but the *residency mechanism* is available to small shops, not just enterprises. That's rare.
+
+**OpenCode** is the most flexible and the most dependent on you doing the work. Point it at a local model or an EU-resident endpoint (Bedrock Frankfurt, Mistral's EU APIs, whatever) and nothing leaves the continent. The MIT licence means you can audit exactly what it does. But you own the configuration, including remembering to kill that cloud session-title call before you call it air-gapped. Maximum control, maximum responsibility.
+
+The blunt summary: for a regulated European team that can't run a procurement marathon, **Claude Code via Bedrock Frankfurt** is the path of least resistance to a compliant setup. For a team that wants provable, auditable, fully-in-house processing, **OpenCode on a local or EU model** is the only one that goes all the way.
+
+<Insight>
+**GDPR reminder:** Free and Pro Claude subscriptions have no Data Processing Agreement — don't run client code or personal data through them. You need at minimum Team tier (5 seats) for the DPA that makes EU compliance defensible.
+</Insight>
+
+## The verdict — by who you actually are
+
+<PullQuote>No hedging. Pick the one that matches your actual constraints — not the one with the loudest star count.</PullQuote>
+
+No hedging. Here's where each one wins.
+
+<VerdictCard tool="OpenCode">
+
+### If you're a cost-conscious or privacy-first European dev → OpenCode
+
+You want to switch models freely, you don't want a subscription you can't audit, and you might need to run fully local or fully in-region. Nothing else gives you this much control, the LSP feedback loop is a genuine quality edge, and the licence means no vendor can pull the rug. Accept the slower turns and the RAM as the price of sovereignty — and go disable the session-title cloud call on day one.
+
+</VerdictCard>
+
+<VerdictCard tool="Claude Code">
+
+### If you ship serious work daily and value your time → Claude Code
+
+It's the most polished agent of the three, the context window handles real monorepos, and it's the *only* mainstream tool that hands a small European team a compliant EU-residency path without an enterprise contract. Budget for Max 5x if you live in it — the session caps are the real constraint, not the sticker price. For most working engineers reading this, this is the default.
+
+</VerdictCard>
+
+<VerdictCard tool="Copilot CLI">
+
+### If your org already runs on GitHub and won't move → Copilot CLI
+
+The integration is unbeatable and procurement is already done. But go in clear-eyed: model your credit burn after the June 1 billing change before you let agents run hot, and if EU residency matters, confirm you're actually on the Enterprise Cloud Data Residency tier — because Copilot Pro won't give it to you.
+
+</VerdictCard>
+
+My own setup, for what it's worth: Claude Code for the daily driving, OpenCode kept loaded for anything that has to stay in-region or fully local. Copilot stays installed only because the GitHub integration is occasionally too convenient to refuse. Pick the one that matches your actual constraints — not the one with the loudest star count.

@@ -1,0 +1,190 @@
+---
+title: "How to Audit Your SaaS for Data Residency Compliance in One Afternoon"
+slug: saas-data-residency-compliance-audit
+date: 2026-06-14
+updated: 2026-06-14
+author: kyrylo
+topic: Privacy & Security
+excerpt: "Most SaaS products leak data outside the EU without the founders knowing. Here's a step-by-step audit you can run today."
+---
+
+Almost every small EU SaaS I've audited leaks personal data outside the EU somewhere — and the founder is usually surprised by where. Not maliciously, not negligently. It's just that `npm install`-ing your way to a product means inheriting a dozen vendors' default regions, and those defaults overwhelmingly point at `us-east-1`.
+
+The good news: you can find every one of those leaks in an afternoon. You don't need a consultant or a six-figure compliance platform. You need a terminal, your vendor list, and a few hours. This is the exact process I run, in the order I run it.
+
+## Why this matters right now
+
+Three things turned data residency from a "later" problem into a "this quarter" problem.
+
+First, **GDPR Article 28** has always required a written contract — a `Data Processing Agreement` (DPA) — with every processor that touches personal data on your behalf. That's not new. What *is* new is that supervisory authorities have gotten specific and aggressive. EU data protection authorities ruled standard `Google Analytics 4` transfers unlawful (Austria led in January 2024; France, Italy and Denmark followed), which means "everyone uses GA, it's fine" stopped being a defense.
+
+Second, the **Schrems II** fallout never really settled. The `EU-US Data Privacy Framework` (DPF) has been the main transfer mechanism since July 2023, and it survived its first court challenge in September 2025 — but an appeal to the CJEU is widely expected, and the privacy world openly talks about "Schrems III." Building on a transfer mechanism that might wobble is a risk you should at least *know* you're taking.
+
+Third, the **EU AI Act** hits its most structural milestone on **2 August 2026**, when high-risk-system obligations and transparency rules become enforceable. To be precise: the AI Act is not a data-residency law, and a Digital Omnibus may defer some high-risk deadlines into 2027–2028. But it runs *concurrently* with GDPR, it adds data-governance documentation duties, and it has dramatically raised the regulatory temperature around where your AI features send data. If you pipe user content to an LLM API, this is your cue to know exactly where that content lands.
+
+<StatRow>
+  <Stat value="€20M" label="Max GDPR fine" sub="or 4% of global turnover" />
+  <Stat value="€15M" label="AI Act high-risk fine" sub="or 3% of turnover" />
+  <Stat value="1" label="Afternoon to audit it all" sub="if you're focused" />
+</StatRow>
+
+## What "data residency" actually means
+
+Most developers think data residency means "my database is in Frankfurt." That's *storage* location, and it's maybe a third of the picture.
+
+Residency is about where personal data is **stored**, **processed**, *and* **transmitted through** — including transiently. Your Postgres can sit in `eu-central-1` while your serverless functions execute in Virginia, your error tracker buffers stack traces (with user emails in them) in the US, and your LLM call ships the user's prompt to an American endpoint. Storage in the EU, processing in the US. That's still a transfer.
+
+<PullQuote>Your database being in Frankfurt tells you almost nothing. Data residency is about where bytes are processed and what they pass through — not just where they sleep at night.</PullQuote>
+
+There's a second trap worth naming up front: an EU *region* from a US-incorporated provider is not the same as EU *sovereignty*. AWS Frankfurt, Vercel, Supabase, Stripe — all can store your data physically in the EU and still, in principle, be reachable under the US `CLOUD Act` because the parent company is American. For most small teams, region-pinning is enough to satisfy GDPR. For regulated sectors, it isn't. Hold that thought — it's the difference between "good enough" and "enterprise" we'll close on.
+
+## Phase 1 — Map your data flows
+
+You can't audit what you can't see. Start by building a brutally simple inventory of every place personal data exits your own infrastructure.
+
+### List every outbound connection
+
+Open your codebase and grep for the egress. You're looking for every external hostname your app talks to.
+
+<Terminal title="find every external endpoint in your code">
+{"# every http(s) call site\ngrep -rEi \"https?://[a-z0-9.-]+\" src/ | grep -vE \"localhost|127.0.0.1\" | sort -u\n\n# every third-party SDK you pull in\ncat package.json | jq '.dependencies'\n\n# anything reading API keys (each key = a vendor that gets your data)\ngrep -rEi \"(_API_KEY|_TOKEN|_SECRET|DSN)\" .env.example"}
+</Terminal>
+
+Each unique hostname and each `*_API_KEY` is a vendor that potentially receives personal data. Write them down in a table with four columns: **vendor**, **what data it sees**, **where it processes**, **do we have a DPA**. Leave the last two blank for now — filling them is the rest of this audit.
+
+### Classify what's actually personal data
+
+Not every vendor sees personal data, and the ones that don't can come off your priority list immediately. Be honest here, because the definition is broad: under GDPR, an IP address, a user ID, a cookie, a device fingerprint, and an email in a log line are *all* personal data.
+
+<Insight>
+**Watch out:** "We only send anonymous analytics" is almost always wrong. If the payload includes an IP, a persistent visitor ID, or a user-agent that can re-identify someone, **it's personal data and the transfer rules apply.** True anonymization is harder than dropping the name field.
+</Insight>
+
+## Phase 2 — Audit your third-party services
+
+This is where the leaks live. Go vendor by vendor and answer one question: *does this service offer EU processing, and am I using it?* Here are the usual suspects I find on nearly every audit.
+
+### Analytics
+
+`Vercel Analytics`, `Mixpanel`, and plain `Google Analytics 4` are the classic offenders. GA4 in its default config is effectively un-defendable for EU users now. Mixpanel and `PostHog` both *offer* EU data residency — but it's a setting chosen at project creation, and most people never flipped it, so check the actual region your project is in rather than assuming.
+
+EU-native swaps that remove the question entirely: **Plausible** (EU-hosted, cookieless — often no consent banner needed), **Fathom**, **Simple Analytics** (Netherlands), or **Pirsch** (Germany) for web analytics; **PostHog EU Cloud** (Frankfurt) or self-hosted **Matomo** for product analytics. PostHog self-hosted on Hetzner or Scaleway means the data never leaves your own box.
+
+### Error tracking and session replay
+
+`Sentry` buffers a lot of personal data — request bodies, user emails, IPs baked into stack traces. It *does* have an EU data region, but it's selected when you create the org and can't be casually migrated later, so verify which one you're on. `LogRocket` and other US session-replay tools are higher-risk because replay captures *everything* on screen; consider self-hostable **OpenReplay** if residency matters.
+
+### Customer messaging and CRM
+
+`Intercom` offers EU (Dublin) hosting, `HubSpot` offers EU data hosting in Frankfurt — but again, these are account-level choices, not defaults. EU-native alternatives: **Crisp** (France) or self-hosted **Chatwoot** for messaging.
+
+### Email
+
+Transactional email is sneaky because the recipient address *is* personal data and it passes through whatever infrastructure the provider runs on. `Resend` is built on AWS, so its processing region depends on configuration — verify it rather than assume EU. EU-native options worth a look: **Scaleway Transactional Email** (France), **Brevo** (France), or **Mailgun**'s EU region.
+
+### Payments
+
+`Stripe` processes in the US but is DPF-certified and provides a DPA, which is the standard, widely-accepted setup for EU SaaS — payment data also has its own PCI regime layered on top. If you specifically want EU-native processing, **Mollie** or **Adyen** (both Netherlands) are the usual answers.
+
+### AI APIs — the newest leak
+
+This is the one most 2026 audits surface. If you call `OpenAI`, you're shipping user content to an American endpoint *by default* — but OpenAI now offers EU data residency via `eu.api.openai.com`. Swap the base URL and you've closed a major gap.
+
+<Insight>
+**Gotcha I keep hitting:** if you route OpenAI through `Vercel AI Gateway`, you currently *cannot* force the EU endpoint — the Gateway routes to the default US API. You're choosing between Gateway features and EU residency until that lands. Calling the EU endpoint directly, or using an EU-native model like **Mistral** (France) or **AWS Bedrock** with an EU inference profile, sidesteps it.
+</Insight>
+
+## Phase 3 — Check your cloud infrastructure
+
+Your own infra has defaults that betray you too.
+
+### The Vercel function default that catches everyone
+
+Here's the single most common finding I have. Vercel Functions execute in **Washington, D.C. (`iad1`) by default for every new project.** Your database can be in Frankfurt while every function that reads it runs in Virginia — processing EU personal data in the US on every request.
+
+Pin it explicitly:
+
+<Terminal title="pin vercel execution to the EU">
+{"# vercel.json — force functions into Frankfurt\n{\n  \"regions\": [\"fra1\"]\n}\n\n# or per-function, if only some touch personal data:\n# \"functions\": { \"api/eu-data.js\": { \"regions\": [\"fra1\"] } }\n\nvercel deploy --prod   # then verify\nvercel inspect <deployment-url>"}
+</Terminal>
+
+EU region codes worth knowing: `fra1` (Frankfurt), `cdg1` (Paris), `arn1` (Stockholm), `dub1` (Dublin).
+
+### Database and platform regions
+
+Confirm where your data plane actually lives. `Supabase` sets region at project creation — `eu-central-1` (Frankfurt) is the one you want, and you can't move a project's region after the fact, so a wrong choice means a migration. For raw AWS, `eu-central-1` (Frankfurt) and `eu-west-1` (Ireland) are the standard EU homes; check every service, because RDS being in Frankfurt doesn't stop an S3 bucket or a SQS queue from defaulting elsewhere.
+
+<Terminal title="audit your AWS regions">
+{"# what region is your CLI defaulting to?\naws configure get region\n\n# list buckets and their actual locations\nfor b in $(aws s3api list-buckets --query 'Buckets[].Name' --output text); do\n  echo -n \"$b: \"; aws s3api get-bucket-location --bucket \"$b\" --output text\ndone"}
+</Terminal>
+
+### CDN and edge
+
+Static asset CDNs caching your CSS and JS globally are fine — there's no personal data in a stylesheet. The risk is **edge middleware and edge functions** that process requests (reading cookies, auth tokens, IPs) in whatever PoP is nearest the user, which could be anywhere on Earth. If your edge layer touches personal data, either pin it to EU regions or move that logic into a region-locked function.
+
+## Phase 4 — Review your DPAs
+
+You've now mapped who gets data and where it's processed. The last column — *do we have a DPA* — is a contract problem, not a code problem, but it's the one auditors check first.
+
+### Who you need a DPA with
+
+Every **processor** — every vendor that handles personal data on your instructions. That's basically your entire Phase 2 list: hosting, database, analytics, error tracking, email, payments, AI. Most have a DPA you can accept in their dashboard or download; the gap is usually that nobody ever clicked "accept."
+
+### What a DPA actually has to contain
+
+Under Article 28(3), the contract must specify the **subject matter and duration**, the **nature and purpose** of processing, the **type of personal data** and **categories of data subjects**, and bind the processor to the core commitments: process only on your documented instructions, ensure confidentiality, apply Article 32 security measures, get your authorization before adding sub-processors, assist with data-subject requests and breach notifications, and **delete or return data** when the contract ends. If a vendor's "DPA" is missing the sub-processor and deletion clauses, it's not a complete one.
+
+### SCCs — when they're enough and when they're not
+
+For transfers to the US, there are two clean paths and one messy one.
+
+If the vendor is **DPF-certified**, transfers to it are treated like transfers to an adequate country — no separate SCCs required for that transfer. If the vendor is **not** certified, you need the 2021 modular `Standard Contractual Clauses` **plus** a `Transfer Impact Assessment` (TIA) documenting that US law doesn't undermine the SCCs in practice, plus any supplementary measures (encryption, pseudonymization). SCCs alone, with no TIA, have not been sufficient since Schrems II.
+
+<PullQuote>SCCs are not a checkbox. Since Schrems II, signing them without a documented Transfer Impact Assessment is signing a safeguard you haven't actually verified.</PullQuote>
+
+<Insight>
+**The 2026 hedge every team should make:** even for DPF-certified vendors, keep SCCs and a TIA on file as a fallback. If a "Schrems III" ruling invalidates the DPF, teams who only relied on it scramble; teams who kept SCCs in parallel keep operating. It's an afternoon of paperwork that buys you insurance.
+</Insight>
+
+## Quick wins vs. sprint work
+
+Here's how the findings sort, in the order I'd ship them.
+
+**Quick wins — today:**
+
+- Pin `vercel.json` to `fra1` (one line, one deploy).
+- Switch your OpenAI base URL to `eu.api.openai.com`.
+- Flip on EU data residency in Sentry / Mixpanel / Intercom / HubSpot where it's a setting.
+- Accept the DPAs sitting un-clicked in every vendor dashboard.
+- Replace default GA4 with **Plausible** or **PostHog EU** — usually a single snippet swap.
+
+**Sprint work — needs planning:**
+
+- Migrating a Supabase or RDS instance that's in the wrong region (data migration, downtime window).
+- Replacing a vendor with no EU option (session replay, some niche tools) — integration work.
+- Writing TIAs for your non-DPF-certified US processors.
+- Moving an entire workload to an EU-incorporated provider to escape CLOUD Act exposure.
+
+## Good enough for a small team vs. enterprise
+
+Be honest about which game you're playing, because over-engineering compliance will burn a sprint you don't have.
+
+<VerdictCard tool="Solo founder / early stage">
+### Region-pinning is your finish line
+
+Get every processor into an EU region, accept the DPAs, swap GA4, and keep SCCs/TIA on file for US vendors. That's a defensible GDPR posture for a small B2B or consumer SaaS. Don't agonize over the CLOUD Act yet — region residency from reputable providers is genuinely "good enough" at your stage, and auditors know it.
+</VerdictCard>
+
+<VerdictCard tool="Selling to regulated / public sector">
+### Region isn't enough — you need sovereignty
+
+Healthcare, finance, government, and large enterprise buyers will ask where the *legal entity* sits, not just the server. That pushes you toward EU-incorporated providers — **Scaleway**, **OVHcloud**, **Hetzner**, **Aiven** — and away from US hyperscalers' EU regions. This is real architecture work, so scope it as a project, not an afternoon.
+</VerdictCard>
+
+<VerdictCard tool="Shipping AI features">
+### Treat the model endpoint as a processor
+
+Every prompt is a data transfer. Pin to `eu.api.openai.com`, an EU **Mistral** deployment, or **Bedrock** with an EU inference profile, and add the AI vendor to your DPA list. With the AI Act's August 2026 milestone live, document your data governance now — it's cheaper than retrofitting it under scrutiny.
+</VerdictCard>
+
+The whole point of doing this in an afternoon is that the alternative is doing it never. You will not find a calmer week. Open your terminal, grep your egress, fill in the four-column table, and ship the quick wins before you close the laptop. The sprint work can wait for a planning cycle — but knowing exactly where your data goes shouldn't.

@@ -1,0 +1,10 @@
+<svg viewBox="0 0 592 104" width="592" height="104" xmlns="http://www.w3.org/2000/svg">
+    
+    <svg x="36" y="24" viewBox="0 0 100 100" width="56" height="56">
+        <path d="M 8,18 A 10,10 0 0 1 18,8 L 46,8 L 50,90 Z" fill="#2563EB"/>
+        <path d="M 54,8 L 82,8 A 10,10 0 0 1 92,18 L 50,90 Z" fill="#FBBD00"/>
+    </svg>
+    <text x="104" y="68" font-family="'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="46" letter-spacing="-1.5" fill="#ffffff">
+        <tspan>vidpad</tspan><tspan fill="#64748b">.dev</tspan>
+    </text>
+</svg>

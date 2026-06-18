@@ -4,24 +4,77 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-size: 17px;
 }
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.delay-1 { animation-delay: 0.08s; }
+.delay-2 { animation-delay: 0.16s; }
+.delay-3 { animation-delay: 0.24s; }
+.delay-4 { animation-delay: 0.32s; }
+.delay-5 { animation-delay: 0.40s; }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Article paragraph spacing */
+.prose p {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  line-height: 1.85;
+}
+
+/* First paragraph after a heading — intro/lead treatment */
+.prose h2 + p,
+.prose h3 + p {
+  font-size: 1.08em;
+  color: #1f2937;
+  font-weight: 450;
+}
+
+/* Hairline divider between consecutive paragraphs */
+.prose p + p {
+  border-top: 1px solid #f3f4f6;
+  padding-top: 2rem;
+  margin-top: 0;
+}
+
+/* Prose table — alternating rows and last-row cleanup */
+.prose table tbody tr:nth-child(even) td {
+  background-color: #f9fafb;
+}
+.prose table tbody tr:last-child td {
+  border-bottom: none;
+}
+/* Bold text in table cells should be clearly distinct */
+.prose table strong {
+  font-weight: 600;
+  color: #111827;
 }
