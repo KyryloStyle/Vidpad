@@ -38,7 +38,7 @@ function HeroSection() {
             <p className="animate-fade-up delay-1 mb-5 text-xs font-semibold uppercase tracking-widest text-blue-600">
               Developer Media
             </p>
-            <h1 className="animate-fade-up delay-2 mb-6 font-display text-4xl font-bold leading-[1.05] tracking-tight text-gray-900 sm:text-6xl lg:text-7xl">
+            <h1 className="animate-fade-up delay-2 mb-6 font-display text-5xl font-bold leading-[1.05] tracking-tight text-gray-900 sm:text-6xl lg:text-7xl">
               Dev content that
               <br />
               actually matters.
