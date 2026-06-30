@@ -63,7 +63,7 @@ export function ArticleList({ articles }: Props) {
           <button
             key={topic}
             onClick={() => setActiveTopic(topic)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+            className={`rounded-full px-4 py-2 text-base font-medium transition-all sm:py-1.5 sm:text-sm ${
               activeTopic === topic
                 ? "bg-gray-900 text-white"
                 : "border border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
@@ -121,7 +121,7 @@ export function ArticleList({ articles }: Props) {
                   <p className="mb-4 max-w-2xl text-base leading-relaxed text-gray-500">
                     {article.excerpt}
                   </p>
-                  <span className="text-sm font-semibold text-blue-600 transition-colors group-hover:text-blue-700">
+                  <span className="text-base font-semibold text-blue-600 transition-colors group-hover:text-blue-700 sm:text-sm">
                     Read article →
                   </span>
                 </Link>

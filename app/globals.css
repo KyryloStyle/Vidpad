@@ -14,7 +14,13 @@ html {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-size: 17px;
+  font-size: 18px; /* mobile */
+}
+
+@media (min-width: 640px) {
+  body {
+    font-size: 17px; /* sm+ */
+  }
 }
 
 @keyframes fadeUp {
