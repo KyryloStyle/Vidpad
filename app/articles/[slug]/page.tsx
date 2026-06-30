@@ -38,7 +38,30 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = getArticleBySlug(params.slug);
   if (!article) return {};
-  return { title: article.title, description: article.excerpt };
+
+  return {
+    title: article.title,
+    description: article.excerpt,
+    authors: [{ name: "Kyrylo Yurchenko", url: "https://vidpad.dev/about" }],
+    alternates: { canonical: `https://vidpad.dev/articles/${article.slug}` },
+    openGraph: {
+      type: "article",
+      title: article.title,
+      description: article.excerpt,
+      url: `https://vidpad.dev/articles/${article.slug}`,
+      siteName: "vidpad.dev",
+      publishedTime: article.date,
+      modifiedTime: article.updated,
+      authors: ["https://vidpad.dev/about"],
+      tags: [article.topic],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.excerpt,
+      creator: "@kyryloyurchenko",
+    },
+  };
 }
 
 export default function ArticlePage({ params }: Props) {
@@ -53,8 +76,35 @@ export default function ArticlePage({ params }: Props) {
     year: "numeric",
   });
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt,
+    datePublished: article.date,
+    dateModified: article.updated,
+    author: {
+      "@type": "Person",
+      name: "Kyrylo Yurchenko",
+      url: "https://vidpad.dev/about",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "vidpad.dev",
+      url: "https://vidpad.dev",
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://vidpad.dev/articles/${article.slug}`,
+    },
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <ReadingProgress />
       {/* Article header — full width above the grid */}
       <div className="mb-12 max-w-3xl">

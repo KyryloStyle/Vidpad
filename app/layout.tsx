@@ -20,12 +20,57 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://vidpad.dev"),
   title: {
-    default: "vidpad.dev — Developer Articles on AI Tools",
+    default: "vidpad.dev — Developer Media for European Developers",
     template: "%s | vidpad.dev",
   },
   description:
-    "Articles written by developers, for developers. Honest takes on the AI tools reshaping how we code.",
+    "Long-form articles on AI tools, developer careers, and privacy & security — written for developers building in Europe.",
+  keywords: [
+    "AI tools for developers",
+    "European developers",
+    "developer career",
+    "GDPR",
+    "privacy security",
+    "software engineering Europe",
+  ],
+  authors: [{ name: "Kyrylo Yurchenko", url: "https://vidpad.dev/about" }],
+  creator: "vidpad.dev",
+  publisher: "vidpad.dev",
+  icons: {
+    icon: "/v.svg",
+    shortcut: "/v.svg",
+    apple: "/v.svg",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_EU",
+    url: "https://vidpad.dev",
+    siteName: "vidpad.dev",
+    title: "vidpad.dev — Developer Media for European Developers",
+    description:
+      "Long-form articles on AI tools, developer careers, and privacy & security — written for developers building in Europe.",
+  },
+  twitter: {
+    card: "summary",
+    site: "@kyryloyurchenko",
+    creator: "@kyryloyurchenko",
+    title: "vidpad.dev — Developer Media for European Developers",
+    description:
+      "Long-form articles on AI tools, developer careers, and privacy & security — written for developers building in Europe.",
+  },
 };
 
 export default function RootLayout({
