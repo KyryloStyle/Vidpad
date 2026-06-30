@@ -5,7 +5,7 @@ export type ArticleCardProps = {
   excerpt: string;
   slug: string;
   category: string;
-  readTime: number;
+  readTime?: number;
 };
 
 export function ArticleCard({ title, excerpt, slug, category, readTime }: ArticleCardProps) {
@@ -22,9 +22,11 @@ export function ArticleCard({ title, excerpt, slug, category, readTime }: Articl
       </h3>
       <p className="mb-6 flex-1 text-base leading-relaxed text-gray-500">{excerpt}</p>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium uppercase tracking-wide text-gray-400">
-          {readTime} min read
-        </span>
+        {readTime != null && (
+          <span className="text-sm font-medium uppercase tracking-wide text-gray-400">
+            {readTime} min read
+          </span>
+        )}
         <span className="text-sm font-semibold text-blue-600 opacity-0 transition-opacity group-hover:opacity-100">
           Read →
         </span>

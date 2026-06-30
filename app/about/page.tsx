@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { getAllArticles, type ArticleMeta } from "@/lib/mdx";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "vidpad.dev is developer media built for the European dev market — practical articles on AI tools, frontend, and the software craft.",
+    "vidpad.dev is developer media for European developers — honest, long-form writing on AI tools, developer careers, and privacy & security.",
 };
 
 export default function AboutPage() {
+  const latest = getAllArticles()[0];
   return (
     <>
-      <MissionSection />
+      <MissionSection latest={latest} />
       <WhyEuropeSection />
       <FounderSection />
     </>
   );
 }
 
-function MissionSection() {
+function MissionSection({ latest }: { latest: ArticleMeta }) {
   return (
     <section className="relative overflow-hidden border-b border-gray-100 bg-white">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -38,50 +40,49 @@ function MissionSection() {
                   style={{ background: "#F5C518" }}
                 />
               </span>{" "}
-              market.
+              developer.
             </h1>
             <p className="mb-5 text-xl leading-relaxed text-gray-600">
-              vidpad.dev covers AI tools, frontend engineering, and the software craft — written for developers building in Europe.
+              The questions European developers are actually asking aren&apos;t being answered by San Francisco tech blogs. Which AI tools change how you work — and which are a distraction? How do you build a career when the industry is being restructured in real time? What does the EU AI Act mean for the product you&apos;re shipping next quarter?
             </p>
             <p className="mb-5 text-lg leading-relaxed text-gray-500">
-              The European dev scene moves fast and thinks differently. We write for that audience: practical, opinionated, and free of Silicon Valley hype.
+              vidpad covers AI tools, developer careers, and privacy & security — three topics that are deeply intertwined for anyone building software in Europe right now.
             </p>
             <p className="text-lg leading-relaxed text-gray-500">
-              No newsletters to sell you, no VC press releases. Just articles written by engineers who actually ship.
+              No press releases, no benchmarks paid for by the vendor. Long-form writing, published when there&apos;s something worth saying.
             </p>
           </div>
 
-          {/* Right — featured article preview */}
-          {/* TODO: replace with featured content or photo */}
+          {/* Right — latest article preview */}
           <div className="flex items-center justify-center lg:justify-end">
-            <div className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+            <Link
+              href={`/articles/${latest.slug}`}
+              className="group w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-8 shadow-sm transition-shadow hover:shadow-md"
+            >
               <span className="mb-4 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-blue-600">
-                AI
+                {latest.topic}
               </span>
-              <h3 className="mb-3 font-display text-xl font-bold leading-snug text-gray-900">
-                Streaming UIs with the AI SDK
+              <h3 className="mb-3 font-display text-xl font-bold leading-snug text-gray-900 transition-colors group-hover:text-blue-600">
+                {latest.title}
               </h3>
               <p className="mb-6 text-sm leading-relaxed text-gray-500">
-                Build responsive AI experiences that stream tokens, tools, and generative UI straight to the client.
+                {latest.excerpt}
               </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-100 bg-gray-50">
-                    <Image src="/v.svg" alt="" width={16} height={16} className="h-4 w-auto" />
+                  <div className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-full border border-gray-100">
+                    <Image src="/kyryloface.jpg" alt="Kyrylo Yurchenko" fill className="object-cover" />
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-gray-900">Kyrylo Yurchenko</p>
-                    <p className="text-xs text-gray-400">11 min read</p>
+                    <p className="text-xs text-gray-400">{latest.readingTime} min read</p>
                   </div>
                 </div>
-                <Link
-                  href="/articles/streaming-uis-with-the-ai-sdk"
-                  className="text-xs font-semibold text-blue-600 transition-colors hover:text-blue-700"
-                >
+                <span className="text-xs font-semibold text-blue-600 transition-colors group-hover:text-blue-700">
                   Read →
-                </Link>
+                </span>
               </div>
-            </div>
+            </Link>
           </div>
         </div>
       </div>
@@ -92,18 +93,18 @@ function MissionSection() {
 function WhyEuropeSection() {
   const pillars = [
     {
-      label: "EU-first perspective",
-      body: "From GDPR to the EU AI Act and DORA, European regulation directly shapes how software gets built. We cover what these rules mean in practice for developers — not just what they say on paper.",
+      label: "AI tools",
+      body: "Not benchmarks and demos — real usage. vidpad covers AI coding tools through the lens of production: where they genuinely save time, where they introduce subtle bugs, and what it actually costs when they get something wrong in your codebase.",
       accent: true,
     },
     {
-      label: "Honest tool coverage",
-      body: "We test AI coding tools and developer platforms ourselves before writing about them. No pay-to-play placements, no recycled product announcements — just real, hands-on takes.",
+      label: "Career",
+      body: "AI is compressing some roles and creating others. vidpad writes about developer careers without the hype: how to position yourself in a market that's changing faster than job boards can track, and how European hiring differs from what US tech media projects.",
       accent: false,
     },
     {
-      label: "For builders who ship",
-      body: "Long-form articles written for working developers. We skip the basics and go straight to the architecture decisions, tradeoffs, and lessons learned in production.",
+      label: "Privacy & Security",
+      body: "European developers don't get to treat GDPR, the EU AI Act, or data residency as afterthoughts. vidpad covers what these regulations mean as engineering constraints — the architecture decisions they force, the tools that handle them well, and the tradeoffs nobody talks about.",
       accent: false,
     },
   ];
@@ -111,7 +112,7 @@ function WhyEuropeSection() {
   return (
     <section className="border-b border-gray-100 bg-gray-50/50 px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <h2 className="mb-12 font-display text-4xl font-bold text-gray-900">What we stand for</h2>
+        <h2 className="mb-12 font-display text-4xl font-bold text-gray-900">What vidpad covers</h2>
         <div className="grid gap-6 sm:grid-cols-3">
           {pillars.map((p) => (
             <div
@@ -142,27 +143,24 @@ function FounderSection() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-6 rounded-2xl border border-gray-200 bg-gray-50/50 p-8 sm:flex-row sm:items-center sm:gap-10">
           {/* Founder photo */}
-          <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full border-2 border-gray-200 bg-gray-100 shadow-sm">
-            {/* TODO: replace /images/founder-photo.jpg with real headshot */}
+          <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full border-2 border-gray-200 shadow-sm">
             <Image
-              src="/images/founder-photo.jpg"
+              src="/kyryloface.jpg"
               alt="Kyrylo Yurchenko, Founder of vidpad.dev"
               fill
               className="object-cover"
-              onError={undefined}
             />
-            {/* Fallback shown if image is missing */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Image src="/v.svg" alt="" width={28} height={28} className="h-7 w-auto" />
-            </div>
           </div>
 
           {/* Bio */}
           <div className="flex-1">
             <p className="text-sm font-semibold text-gray-900">Kyrylo Yurchenko</p>
-            <p className="mb-2 text-sm text-gray-500">CEO & Founder, vidpad.dev</p>
+            <p className="mb-3 text-sm text-gray-500">CEO & Founder, vidpad.dev</p>
+            <p className="mb-3 text-sm leading-relaxed text-gray-500">
+              Kyrylo is a Ukrainian software engineer living and working in Germany. He&apos;s been building with AI coding tools since before most companies had a policy about them, and has watched the developer landscape shift faster than any job board or publication has been able to keep up with.
+            </p>
             <p className="text-sm leading-relaxed text-gray-500">
-              Ukrainian software engineer based in Germany, focused on AI-assisted development and how modern tooling is changing the way teams build software. Founded vidpad.dev to give European developers media that speaks their language — practical, technical, and free of Silicon Valley spin.
+              We started vidpad because the media we wanted to read didn&apos;t exist: honest takes on AI tools from people who use them daily, career writing that accounts for how European companies actually hire, and security coverage that treats regulation as an engineering constraint — not a legal footnote. Everything we publish is based on things we&apos;ve built, tested, or broken.
             </p>
           </div>
 

@@ -1,33 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArticleCard, type ArticleCardProps } from "@/components/ArticleCard";
-
-const LATEST_ARTICLES: ArticleCardProps[] = [
-  {
-    title: "Server Components without the headache",
-    excerpt:
-      "A practical mental model for RSCs, when to reach for them, and the patterns that keep your tree fast.",
-    slug: "server-components-without-the-headache",
-    category: "React",
-    readTime: 8,
-  },
-  {
-    title: "Streaming UIs with the AI SDK",
-    excerpt:
-      "Build responsive AI experiences that stream tokens, tools, and generative UI straight to the client.",
-    slug: "streaming-uis-with-the-ai-sdk",
-    category: "AI",
-    readTime: 11,
-  },
-  {
-    title: "The dev tools I actually keep installed",
-    excerpt:
-      "A no-fluff rundown of the editors, CLIs, and extensions that earn their place in a frontend workflow.",
-    slug: "dev-tools-i-actually-keep-installed",
-    category: "Tools",
-    readTime: 6,
-  },
-];
+import { ArticleCard } from "@/components/ArticleCard";
+import { getAllArticles } from "@/lib/mdx";
 
 const TOPICS = ["AI", "Career", "Privacy & Security"];
 
@@ -38,7 +12,6 @@ export default function HomePage() {
       <LatestSection />
       <BrowseByTopicSection />
       <AboutSection />
-      <NewsletterSection />
     </>
   );
 }
@@ -96,6 +69,8 @@ function HeroSection() {
 }
 
 function LatestSection() {
+  const articles = getAllArticles().slice(0, 3);
+
   return (
     <section className="border-t border-gray-100 bg-gray-50/50 px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
@@ -109,8 +84,15 @@ function LatestSection() {
           </Link>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {LATEST_ARTICLES.map((article) => (
-            <ArticleCard key={article.slug} {...article} />
+          {articles.map((article) => (
+            <ArticleCard
+              key={article.slug}
+              title={article.title}
+              excerpt={article.excerpt}
+              slug={article.slug}
+              category={article.topic}
+              readTime={article.readingTime}
+            />
           ))}
         </div>
       </div>
@@ -147,17 +129,16 @@ function AboutSection() {
           <div>
             <h2 className="mb-6 font-display text-4xl font-bold text-gray-900">About vidpad</h2>
             <p className="mb-4 max-w-2xl text-lg leading-relaxed text-gray-600">
-              vidpad.dev is developer media for the European dev market — covering AI tools, frontend engineering, and the software craft.
+              Three things define what European developers are navigating right now: AI tools that are genuinely changing how software gets built, career decisions in a market that&apos;s being restructured faster than anyone predicted, and privacy & security that isn&apos;t optional — it&apos;s baked into EU law.
             </p>
             <p className="max-w-2xl text-lg leading-relaxed text-gray-600">
-              No pay-to-play placements, no Silicon Valley hype. Just honest, hands-on takes from engineers who ship.
+              vidpad covers all three. Long-form, opinionated, and always written by someone who&apos;s used the tool or made the decision before putting it into words.
             </p>
           </div>
 
           <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-6 lg:flex-col lg:items-center lg:text-center">
-            {/* V mark avatar */}
-            <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full border-2 border-gray-100 bg-white shadow-sm">
-              <Image src="/v.svg" alt="" width={28} height={28} className="h-7 w-auto" />
+            <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-full border-2 border-gray-100 shadow-sm">
+              <Image src="/kyryloface.jpg" alt="Kyrylo Yurchenko" fill className="object-cover" />
             </div>
             <div>
               <p className="font-semibold text-gray-900">Kyrylo Yurchenko</p>
@@ -181,33 +162,3 @@ function AboutSection() {
   );
 }
 
-function NewsletterSection() {
-  return (
-    <section className="border-t border-gray-100 bg-white px-4 py-24 sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-lg text-center">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-blue-600">
-            Newsletter
-          </p>
-          <h2 className="mb-4 font-display text-4xl font-bold text-gray-900">Stay in the loop</h2>
-          <p className="mb-10 text-lg leading-relaxed text-gray-500">
-            New articles, tools, and developer resources — delivered when it&apos;s worth it.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input
-              type="email"
-              placeholder="you@example.com"
-              className="flex-1 rounded-lg border border-gray-300 px-5 py-3.5 text-base text-gray-900 outline-none placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-            <button
-              type="button"
-              className="shrink-0 rounded-lg bg-blue-600 px-7 py-3.5 text-base font-semibold text-white transition-all hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-100"
-            >
-              Subscribe
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}

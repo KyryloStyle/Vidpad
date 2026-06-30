@@ -1,12 +1,15 @@
+import Image from "next/image";
+
 type AuthorCardProps = {
   name: string;
   role: string;
+  photo?: string;
   github?: string;
   linkedin?: string;
   x?: string;
 };
 
-export function AuthorCard({ name, role, github, linkedin, x }: AuthorCardProps) {
+export function AuthorCard({ name, role, photo, github, linkedin, x }: AuthorCardProps) {
   const initials = name
     .split(" ")
     .map((part) => part[0])
@@ -16,9 +19,15 @@ export function AuthorCard({ name, role, github, linkedin, x }: AuthorCardProps)
 
   return (
     <div className="flex items-center gap-4">
-      <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-600">
-        {initials}
-      </div>
+      {photo ? (
+        <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-full border-2 border-gray-100">
+          <Image src={photo} alt={name} fill className="object-cover" />
+        </div>
+      ) : (
+        <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-600">
+          {initials}
+        </div>
+      )}
       <div>
         <p className="font-semibold text-gray-900">{name}</p>
         <p className="mb-2 text-sm text-gray-500">{role}</p>

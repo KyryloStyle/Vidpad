@@ -65,10 +65,18 @@ export default function ArticlePage({ params }: Props) {
           {article.title}
         </h1>
         <p className="mb-7 text-xl leading-relaxed text-gray-500">{article.excerpt}</p>
-        <div className="flex items-center gap-3 border-t border-b border-gray-100 py-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-b border-gray-100 py-4 text-sm">
           <span className="font-medium text-gray-700">Kyrylo Yurchenko</span>
           <span className="text-gray-300" aria-hidden>·</span>
           <time dateTime={article.date} className="text-gray-400">{date}</time>
+          <span className="text-gray-300" aria-hidden>·</span>
+          <span className="flex items-center gap-1.5 text-gray-400">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            {article.readingTime} min read
+          </span>
         </div>
       </div>
 

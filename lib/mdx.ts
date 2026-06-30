@@ -12,7 +12,18 @@ export type ArticleMeta = {
   author: string;
   topic: string;
   excerpt: string;
+  readingTime: number;
 };
+
+function calculateReadingTime(content: string): number {
+  const words = content
+    .replace(/```[\s\S]*?```/g, (m) => m.replace(/\S+/g, "w"))
+    .replace(/[#*`_~[\]()>|]/g, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
 
 export type Article = ArticleMeta & {
   content: string;
@@ -24,8 +35,8 @@ export function getAllArticles(): ArticleMeta[] {
   return files
     .map((file) => {
       const raw = fs.readFileSync(path.join(ARTICLES_DIR, file), "utf-8");
-      const { data } = matter(raw);
-      return data as ArticleMeta;
+      const { data, content } = matter(raw);
+      return { ...(data as Omit<ArticleMeta, "readingTime">), readingTime: calculateReadingTime(content) };
     })
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
@@ -37,7 +48,7 @@ export function getArticleBySlug(slug: string): Article | null {
   const raw = fs.readFileSync(filePath, "utf-8");
   const { data, content } = matter(raw);
 
-  return { ...(data as ArticleMeta), content };
+  return { ...(data as Omit<ArticleMeta, "readingTime">), readingTime: calculateReadingTime(content), content };
 }
 
 export function getAllSlugs(): string[] {
