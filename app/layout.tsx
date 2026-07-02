@@ -62,14 +62,16 @@ export const metadata: Metadata = {
     title: "vidpad.dev — Developer Media for European Developers",
     description:
       "Long-form articles on AI tools, developer careers, and privacy & security — written for developers building in Europe.",
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "vidpad.dev" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     site: "@kyryloyurchenko",
     creator: "@kyryloyurchenko",
     title: "vidpad.dev — Developer Media for European Developers",
     description:
       "Long-form articles on AI tools, developer careers, and privacy & security — written for developers building in Europe.",
+    images: ["/og-image.jpg"],
   },
 };
 
