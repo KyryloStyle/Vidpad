@@ -4,6 +4,8 @@ import matter from "gray-matter";
 
 const ARTICLES_DIR = path.join(process.cwd(), "content/articles");
 
+export type ArticleType = "article" | "case-study";
+
 export type ArticleMeta = {
   title: string;
   slug: string;
@@ -12,6 +14,7 @@ export type ArticleMeta = {
   author: string;
   topic: string;
   excerpt: string;
+  type: ArticleType;
   readingTime: number;
 };
 
@@ -29,6 +32,15 @@ export type Article = ArticleMeta & {
   content: string;
 };
 
+function parseMeta(data: Record<string, unknown>, content: string): ArticleMeta {
+  const frontmatter = data as Omit<ArticleMeta, "readingTime" | "type"> & { type?: ArticleType };
+  return {
+    ...frontmatter,
+    type: frontmatter.type ?? "article",
+    readingTime: calculateReadingTime(content),
+  };
+}
+
 export function getAllArticles(): ArticleMeta[] {
   const files = fs.readdirSync(ARTICLES_DIR).filter((f) => f.endsWith(".mdx"));
 
@@ -36,7 +48,7 @@ export function getAllArticles(): ArticleMeta[] {
     .map((file) => {
       const raw = fs.readFileSync(path.join(ARTICLES_DIR, file), "utf-8");
       const { data, content } = matter(raw);
-      return { ...(data as Omit<ArticleMeta, "readingTime">), readingTime: calculateReadingTime(content) };
+      return parseMeta(data, content);
     })
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
@@ -48,7 +60,7 @@ export function getArticleBySlug(slug: string): Article | null {
   const raw = fs.readFileSync(filePath, "utf-8");
   const { data, content } = matter(raw);
 
-  return { ...(data as Omit<ArticleMeta, "readingTime">), readingTime: calculateReadingTime(content), content };
+  return { ...parseMeta(data, content), content };
 }
 
 export function getAllSlugs(): string[] {

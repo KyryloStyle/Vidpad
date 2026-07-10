@@ -3,8 +3,12 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { getAllSlugs, getArticleBySlug } from "@/lib/mdx";
+import { topicBadgeLabel } from "@/lib/topics";
 import { extractToc } from "@/lib/toc";
 import { AffiliateDisclosure } from "@/components/AffiliateDisclosure";
+import { LegalDisclaimer } from "@/components/LegalDisclaimer";
+import { EmailCapture } from "@/components/EmailCapture";
+import { RelatedArticles } from "@/components/RelatedArticles";
 import { TableOfContents } from "@/components/TableOfContents";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import {
@@ -108,9 +112,19 @@ export default function ArticlePage({ params }: Props) {
       <ReadingProgress />
       {/* Article header — full width above the grid */}
       <div className="mb-12 max-w-3xl">
-        <span className="mb-5 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-blue-600">
-          {article.topic}
-        </span>
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-blue-600">
+            {topicBadgeLabel(article.topic)}
+          </span>
+          {article.type === "case-study" && (
+            <span
+              className="inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-widest text-gray-900"
+              style={{ background: "#F5C518" }}
+            >
+              Case study
+            </span>
+          )}
+        </div>
         <h1 className="mb-7 font-display text-4xl font-bold leading-[1.1] tracking-tight text-gray-900 sm:text-5xl">
           {article.title}
         </h1>
@@ -134,6 +148,7 @@ export default function ArticlePage({ params }: Props) {
       <div className="flex gap-16">
         {/* Body */}
         <div className="min-w-0 flex-1">
+          <LegalDisclaimer variant="article" />
           <div
             className={[
               "prose prose-lg prose-gray max-w-none",
@@ -157,7 +172,11 @@ export default function ArticlePage({ params }: Props) {
             />
           </div>
 
-          <div className="mt-16 border-t border-gray-100 pt-8">
+          <div className="mt-16">
+            <EmailCapture />
+          </div>
+
+          <div className="mt-10 border-t border-gray-100 pt-8">
             <AffiliateDisclosure />
           </div>
         </div>
@@ -165,6 +184,8 @@ export default function ArticlePage({ params }: Props) {
         {/* Sticky TOC sidebar */}
         <TableOfContents items={toc} />
       </div>
+
+      <RelatedArticles currentSlug={article.slug} topic={article.topic} />
     </div>
   );
 }

@@ -3,15 +3,17 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { type ArticleMeta } from "@/lib/mdx";
+import { topicBadgeLabel } from "@/lib/topics";
 
-const TOPICS = ["All", "AI", "Career", "Privacy & Security"] as const;
-type Topic = (typeof TOPICS)[number];
+const TOPICS = ["All", "GDPR & Data Privacy", "E-Commerce & Consumer Protection"];
 
-type Props = { articles: ArticleMeta[] };
+type Props = { articles: ArticleMeta[]; initialTopic?: string };
 
-export function ArticleList({ articles }: Props) {
+export function ArticleList({ articles, initialTopic }: Props) {
   const [query, setQuery] = useState("");
-  const [activeTopic, setActiveTopic] = useState<Topic>("All");
+  const [activeTopic, setActiveTopic] = useState(
+    initialTopic && TOPICS.includes(initialTopic) ? initialTopic : "All",
+  );
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -100,12 +102,23 @@ export function ArticleList({ articles }: Props) {
             });
 
             return (
-              <article key={article.slug} className="py-10">
+              <article
+                key={article.slug}
+                className="-mx-4 rounded-lg px-4 py-10 transition-colors hover:bg-gray-50/50 sm:-mx-6 sm:px-6"
+              >
                 <Link href={`/articles/${article.slug}`} className="group block">
                   <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-blue-600">
-                      {article.topic}
+                      {topicBadgeLabel(article.topic)}
                     </span>
+                    {article.type === "case-study" && (
+                      <span
+                        className="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-widest text-gray-900"
+                        style={{ background: "#F5C518" }}
+                      >
+                        Case study
+                      </span>
+                    )}
                     <time className="text-sm text-gray-400">{date}</time>
                     <span className="flex items-center gap-1 text-sm text-gray-400">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

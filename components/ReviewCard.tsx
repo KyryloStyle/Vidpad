@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+// Card for compliance tool/vendor reviews (consent management platforms, DPA
+// generators, etc.). Reviews are published through the regular article pipeline,
+// so `slug` points at /articles/[slug].
 export type ReviewCardProps = {
   title: string;
   slug: string;
@@ -10,7 +13,7 @@ export type ReviewCardProps = {
 };
 
 export function ReviewCard({ title, slug, tool, rating, excerpt, date }: ReviewCardProps) {
-  const formattedDate = new Date(date).toLocaleDateString("en-US", {
+  const formattedDate = new Date(date).toLocaleDateString("en-GB", {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -18,7 +21,7 @@ export function ReviewCard({ title, slug, tool, rating, excerpt, date }: ReviewC
 
   return (
     <Link
-      href={`/reviews/${slug}`}
+      href={`/articles/${slug}`}
       className="group flex flex-col rounded border border-gray-200 bg-white p-5 transition-all hover:border-[#F5C518] hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
     >
       <div className="mb-4 flex items-center justify-between">

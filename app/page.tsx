@@ -1,15 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArticleCard } from "@/components/ArticleCard";
+import { DeadlineTracker } from "@/components/DeadlineTracker";
 import { getAllArticles } from "@/lib/mdx";
 
-const TOPICS = ["AI", "Career", "Privacy & Security"];
+const TOPICS = ["GDPR & Data Privacy", "E-Commerce & Consumer Protection"];
 
 export default function HomePage() {
   return (
     <>
       <HeroSection />
       <LatestSection />
+      <DeadlineTracker />
       <BrowseByTopicSection />
       <AboutSection />
     </>
@@ -36,16 +38,17 @@ function HeroSection() {
         <div className="py-20 sm:py-28 lg:py-36">
           <div className="max-w-2xl">
             <p className="animate-fade-up delay-1 mb-5 text-xs font-semibold uppercase tracking-widest text-blue-600">
-              Developer Media
+              EU Regulation · Plain English
             </p>
             <h1 className="animate-fade-up delay-2 mb-6 font-display text-5xl font-bold leading-[1.05] tracking-tight text-gray-900 sm:text-6xl lg:text-7xl">
-              Dev content that
+              Know the rules.
               <br />
-              actually matters.
+              Skip the fine.
             </h1>
             <p className="animate-fade-up delay-3 mb-10 text-xl leading-relaxed text-gray-500">
-              Articles, videos and tools for frontend developers and AI builders.
-              Written by people who ship.
+              GDPR and EU e-commerce law explained for online business owners who
+              don&apos;t have an in-house legal team — plain English, every claim
+              linked to the official source.
             </p>
             <div className="animate-fade-up delay-4 flex flex-wrap items-center gap-4">
               <Link
@@ -92,6 +95,7 @@ function LatestSection() {
               slug={article.slug}
               category={article.topic}
               readTime={article.readingTime}
+              type={article.type}
             />
           ))}
         </div>
@@ -101,6 +105,9 @@ function LatestSection() {
 }
 
 function BrowseByTopicSection() {
+  const articles = getAllArticles();
+  const countByTopic = (topic: string) => articles.filter((a) => a.topic === topic).length;
+
   return (
     <section className="border-t border-gray-100 bg-white px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
@@ -109,10 +116,10 @@ function BrowseByTopicSection() {
           {TOPICS.map((topic) => (
             <Link
               key={topic}
-              href={`/articles?topic=${topic.toLowerCase().replace(" ", "-")}`}
+              href={`/articles?topic=${encodeURIComponent(topic)}`}
               className="rounded-full border border-gray-300 bg-white px-6 py-2.5 text-base font-medium text-gray-700 transition-all hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
             >
-              {topic}
+              {topic} <span className="text-gray-400">({countByTopic(topic)})</span>
             </Link>
           ))}
         </div>
@@ -129,10 +136,10 @@ function AboutSection() {
           <div>
             <h2 className="mb-6 font-display text-4xl font-bold text-gray-900">About vidpad</h2>
             <p className="mb-4 max-w-2xl text-lg leading-relaxed text-gray-600">
-              Three things define what European developers are navigating right now: AI tools that are genuinely changing how software gets built, career decisions in a market that&apos;s being restructured faster than anyone predicted, and privacy & security that isn&apos;t optional — it&apos;s baked into EU law.
+              If you sell online to EU or UK customers, the law applies to you whether you&apos;ve read it or not — GDPR for every byte of customer data you touch, and a growing stack of e-commerce and consumer-protection rules for every sale you make. Most founders find out what they missed from a complaint, an audit, or a fine.
             </p>
             <p className="max-w-2xl text-lg leading-relaxed text-gray-600">
-              vidpad covers all three. Long-form, opinionated, and always written by someone who&apos;s used the tool or made the decision before putting it into words.
+              vidpad reads the regulations so you don&apos;t have to — and translates them into what to actually do. Written by a founder who runs an online business under these rules, not a lawyer: every claim about what the law requires links to the official source, so you can verify it yourself.
             </p>
           </div>
 

@@ -4,10 +4,13 @@ import { ArticleList } from "@/components/ArticleList";
 
 export const metadata: Metadata = {
   title: "Articles",
-  description: "Long-form articles on AI tools, privacy, and careers in the European dev market.",
+  description:
+    "Long-form, plain-English articles on GDPR, data privacy, and EU e-commerce law for online business owners — cited to official sources.",
 };
 
-export default function ArticlesPage() {
+type Props = { searchParams: { topic?: string } };
+
+export default function ArticlesPage({ searchParams }: Props) {
   const articles = getAllArticles();
 
   return (
@@ -15,7 +18,7 @@ export default function ArticlesPage() {
       <h1 className="mb-10 font-display text-5xl font-bold tracking-tight text-gray-900">
         Articles
       </h1>
-      <ArticleList articles={articles} />
+      <ArticleList articles={articles} initialTopic={searchParams.topic} />
     </div>
   );
 }

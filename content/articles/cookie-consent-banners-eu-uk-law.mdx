@@ -1,0 +1,75 @@
+---
+title: "Cookie Consent Banners: What EU and UK Law Actually Requires (Most Consent Widgets Get This Wrong)"
+slug: cookie-consent-banners-eu-uk-law
+date: 2026-07-05
+updated: 2026-07-05
+author: kyrylo
+topic: E-Commerce & Consumer Protection
+excerpt: "Installing a cookie banner plugin is not the same as being compliant — regulators have fined household names hundreds of millions for banners that technically exist but legally fail. Here's what EU and UK law actually requires."
+type: article
+---
+
+There's a comforting belief among small online businesses that cookie compliance is a plugin problem: install a consent widget, pick a colour that matches the brand, done. The uncomfortable truth is that many consent widgets, configured with their defaults, produce banners that European regulators have explicitly called unlawful — and they've backed that up with some of the largest privacy fines ever issued. The banner exists; the consent it collects doesn't count.
+
+This article covers what the law actually requires — the EU rules and the UK rules, which have now meaningfully diverged — and the specific default behaviours in off-the-shelf consent tools that fail them.
+
+## Why this matters right now
+
+Cookie enforcement stopped being theoretical years ago, and the numbers are not small. France's regulator, the CNIL, [fined Google €150 million and Facebook €60 million](https://www.cnil.fr/en/cookies-cnil-fines-google-total-150-million-euros-and-facebook-60-million-euros-non-compliance) over a single design failure: accepting cookies took one click, rejecting them took several. Not missing banners — *asymmetric* banners.
+
+The UK moved from warnings to systematic enforcement. In November 2023 the Information Commissioner [wrote to 53 of the UK's top 100 websites](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2023/11/commissioner-warns-uk-s-top-websites-to-make-cookie-changes/) threatening enforcement over advertising cookies, then [expanded the campaign to the top 1,000 sites](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2025/01/ico-takes-action-to-tackle-cookie-compliance-across-the-uk-s-top-1-000-websites/) in January 2025. By [December 2025 the ICO reported](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2025/12/ico-action-secures-increased-cookie-compliance/) 979 of those 1,000 sites passing its checks — which tells you two things: regulators are actually testing banners at scale, and big sites have already fixed theirs. The long tail of smaller sites is what's left.
+
+And the stakes in the UK just jumped an order of magnitude: the [Data (Use and Access) Act 2025](https://www.legislation.gov.uk/ukpga/2025/18/contents) raised the maximum fine for breaking the UK's cookie rules from £500,000 to **£17.5 million or 4% of global turnover** — the same ceiling as UK GDPR itself.
+
+<StatRow>
+  <Stat value="€210M" label="CNIL fines, one design flaw" sub="Google + Facebook, reject ≠ one click" />
+  <Stat value="979/1,000" label="Top UK sites now compliant" sub="ICO campaign, Dec 2025" />
+  <Stat value="£17.5M" label="New UK max fine" sub="or 4% of turnover — DUAA 2025" />
+</StatRow>
+
+## The actual legal requirement, in one paragraph each
+
+**EU:** [Article 5(3) of the ePrivacy Directive](https://eur-lex.europa.eu/eli/dir/2002/58/oj) says you need the user's consent before storing anything on, or reading anything from, their device — cookies, localStorage, pixels, fingerprinting scripts, the technology doesn't matter — unless it's strictly necessary for a service the user asked for. What counts as valid consent is defined by the [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj): freely given, specific, informed, and unambiguous, given by a clear affirmative action, and withdrawable as easily as it was given (Article 7(3)). This applies whether or not the cookie contains personal data — the Court of Justice confirmed that in [Planet49 (C-673/17)](https://curia.europa.eu/juris/liste.jsf?num=C-673/17), the same ruling that killed pre-ticked boxes.
+
+**UK:** the mechanics live in [PECR (regulation 6)](https://www.legislation.gov.uk/uksi/2003/2426/contents) with the UK GDPR consent standard on top — same architecture as the EU. But since the Data (Use and Access) Act 2025 changes took force in February 2026, the UK carved out **new exceptions that don't exist in the EU**: first-party analytics used solely for aggregate statistics, cookies that remember appearance preferences, and emergency-assistance purposes no longer require consent ([section 112 and Schedule 12](https://www.legislation.gov.uk/ukpga/2025/18/section/112), inserting Schedule A1 into PECR). Advertising and cross-site tracking remain firmly consent-only.
+
+<Insight>
+**The divergence trap:** if you serve both EU and UK visitors, the UK's new analytics exemption does *not* travel. An EU visitor still needs to consent before your analytics cookie fires; a UK visitor may not. Either geo-split your banner logic or apply the stricter EU rule to everyone — what you can't do is apply the UK rule to everyone.
+</Insight>
+
+## What "compliant consent" looks like, according to the regulators
+
+You don't have to guess — the regulators wrote it down. The [EDPB's consent guidelines (05/2020)](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en) and the [EDPB cookie banner taskforce report](https://www.edpb.europa.eu/our-work-tools/our-documents/other/report-work-undertaken-cookie-banner-taskforce_en) (the joint position of EU authorities after the NOYB complaint wave), plus the CNIL and ICO enforcement positions above, converge on the same picture:
+
+- **Rejecting is as easy as accepting.** If "Accept all" is one click on the first layer, an equivalent "Reject all" must be there too — not behind "Manage preferences" and four toggles. This is the exact failure Google and Facebook paid €210M for, and the core demand in the ICO's letters.
+- **No pre-ticked boxes, no consent by scrolling.** *Planet49* settled the first; the EDPB guidelines settle the second — continuing to browse is not an "unambiguous affirmative action."
+- **Nothing non-essential fires before consent.** A banner that asks politely while Google Analytics and the Meta pixel already loaded is decoration, not consent. This is what the ICO [took action against Sky Betting and Gaming](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2024/09/action-taken-against-sky-betting-and-gaming-for-using-cookies-without-consent/) for — advertising cookies dropped before the user had any say.
+- **No deceptive design.** The taskforce report flags misleading button colours and contrast — the giant green "Accept" next to grey-on-grey "Reject" — as non-compliance signals.
+- **Withdrawal is one click away, forever.** Article 7(3) GDPR: as easy to withdraw as to give. A persistent cookie-settings link in the footer is the standard pattern.
+
+<PullQuote>A cookie banner that loads the trackers first and asks permission second isn't a consent mechanism — it's a confession with a UI.</PullQuote>
+
+## The four default behaviours that make your plugin non-compliant
+
+Consent-management plugins are configurable, and the defaults are often tuned for consent *rates*, not consent *validity*. Audit yours for these four:
+
+**1. "Reject all" missing from the first layer.** Many widgets default to Accept + Settings. You want Accept + Reject, equally prominent, both on layer one.
+
+**2. Categories pre-toggled to "on".** Open the preferences panel in a private window. If analytics or marketing toggles start enabled, that's a *Planet49* violation shipping under your logo.
+
+**3. Scripts loading before consent.** The plugin can be perfect and your site still non-compliant if the analytics snippet is hard-coded in the page head. Open devtools → Network in a fresh private window, load your site, and touch nothing: every analytics/marketing request you see firing before you've clicked anything is a violation in progress. (This five-minute check is the cookie-specific slice of a broader vendor audit — the same method as [the data-residency audit](/articles/saas-data-residency-compliance-audit) applied to your front end.)
+
+**4. No consent records.** GDPR accountability means being able to *demonstrate* consent (Article 7(1)). If your widget isn't logging consent choices with timestamps, you can't.
+
+## The checklist
+
+- **First layer has equal-prominence "Accept all" and "Reject all"** — same size, same visual weight, no colour tricks.
+- **All non-essential categories default to off**, in every browser, without exceptions for "legitimate interest" toggles smuggled in as pre-enabled.
+- **Devtools test passes:** zero analytics, advertising, or social-media requests before a consent choice is made.
+- **Strictly-necessary is honest** — session cookies and cart state qualify; your A/B testing tool does not.
+- **A persistent "Cookie settings" link** lets users change their mind in one click, per Article 7(3).
+- **Consent choices are logged** with timestamp and banner version, and your CMP can export them.
+- **If you serve both EU and UK users,** your analytics either waits for consent everywhere or is correctly geo-gated to rely on the UK's post-DUAA exemption only for UK visitors.
+- **Re-test after every marketing-tool install** — one new pixel added "just to try it" silently breaks the devtools test.
+
+The pattern across every enforcement action here is the same: nobody got fined for not having a banner. They got fined for having one that looked like consent and wasn't. The fix is rarely more than an afternoon in your CMP's settings — the expensive part is assuming the defaults did it for you.

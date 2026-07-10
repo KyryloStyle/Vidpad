@@ -1,0 +1,76 @@
+---
+title: "GDPR Data Processing Agreements: The Exact Clauses to Check Before You Sign With Any Vendor"
+slug: gdpr-data-processing-agreement-clauses-checklist
+date: 2026-07-10
+updated: 2026-07-10
+author: kyrylo
+topic: GDPR & Data Privacy
+excerpt: "Every vendor that touches your customers' data needs a DPA — but 'we have a DPA' means nothing if the clauses inside are non-compliant boilerplate. These are the specific clauses to read, and the red flags that mean walk away."
+type: article
+---
+
+Every SaaS founder eventually learns the phrase "just accept the DPA" — usually from a vendor's onboarding checklist, right between "verify your domain" and "invite your team." Click, accepted, compliant. Except that a Data Processing Agreement isn't a formality you collect like a receipt; it's the contract that determines what happens when that vendor loses your customers' data, ships it to a subcontractor you've never heard of, or keeps it after you cancel. The clicking part is easy. Knowing whether what you clicked actually protects you is the part this article covers.
+
+The legal baseline is [Article 28 of the GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj): whenever another company processes personal data on your behalf — hosting, analytics, email delivery, support tooling, AI APIs — you're the **controller**, they're the **processor**, and a written contract with specific mandatory content must exist between you. No DPA, and you're both already in breach before anything even goes wrong. The UK GDPR mirrors this, so the same reading applies to UK vendors.
+
+## Why "we have a DPA" is not the finish line
+
+Article 28(3) doesn't just require *a* contract — it dictates, in sub-paragraphs (a) through (h), what the contract must contain: processing only on your documented instructions, confidentiality commitments, Article 32 security measures, sub-processor conditions, assistance with data-subject requests, assistance with breach notification, deletion or return of data at contract end, and audit rights. A vendor's DPA missing any of these isn't a slightly-weaker contract; it's a non-compliant one.
+
+And regulators have been raising the bar on how actively you're expected to manage this. In October 2024 the European Data Protection Board adopted [Opinion 22/2024](https://www.edpb.europa.eu/our-work-tools/our-documents/opinion-board-art-64/opinion-222024-certain-obligations-following_en), which says — among other things — that controllers should have the **identity of every processor and sub-processor in their chain readily available at all times**, and that the ultimate responsibility for every link in that chain stays with you. "Our vendor handles that" is precisely the sentence the Opinion exists to reject.
+
+There's also a benchmark you can compare any vendor's paper against: the European Commission published [official standard contractual clauses for Article 28 contracts](https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj) (Implementing Decision 2021/915 — not to be confused with the international-transfer SCCs). When a vendor's DPA reads dramatically thinner than the Commission's own template, that gap is information.
+
+<Insight>
+**Naming trick to watch:** some vendors' "DPA" is actually a data *protection* addendum that mostly limits their liability rather than accepting processor obligations. The test is simple — can you map its sections onto Article 28(3)(a)–(h)? If half the letters have no matching clause, it's boilerplate wearing a compliance costume.
+</Insight>
+
+## The five clauses founders actually need to read
+
+You don't need to read all thirty pages with equal attention. These five clauses are where compliant and non-compliant DPAs diverge — and where the practical pain lives when something goes wrong.
+
+### 1. Sub-processors: who else gets your data
+
+Article 28(2) and (4): a processor can only engage sub-processors with your prior **specific or general written authorisation**. Nearly every SaaS DPA uses the "general authorisation" route, which is fine — but Article 28(2) then requires them to **inform you of intended changes** and give you the chance to **object**. So check: is there a current, public sub-processor list? Is there a notification mechanism you can actually subscribe to (not "we may update this page")? Is there an objection window with a real remedy — usually termination — if you object?
+
+Per EDPB Opinion 22/2024, the processor should proactively keep that identity information complete and current for you. A DPA that says sub-processors may change "from time to time without notice" fails the Article 28(2) test outright.
+
+### 2. International transfers: where your data legally travels
+
+If any sub-processor sits outside the EU/EEA — and with US-owned infrastructure, one almost always does — the DPA must name the transfer mechanism: an adequacy decision, the [EU-US Data Privacy Framework](https://www.dataprivacyframework.gov/) for certified US vendors, or the [2021 standard contractual clauses](https://eur-lex.europa.eu/eli/dec_impl/2021/914/oj) with their module structure. What you're checking is that the mechanism is *named and current*, not gestured at ("appropriate safeguards apply"). Where your data physically and legally flows is its own afternoon of work — we've written [a step-by-step data-residency audit](/articles/saas-data-residency-compliance-audit) that walks through mapping every vendor and region; this DPA clause is the contractual mirror of that audit's findings, and reading the two against each other is exactly how you catch a vendor whose paperwork says Frankfurt while their sub-processor list says Virginia.
+
+### 3. Breach notification: whose clock eats whose
+
+Here's an asymmetry worth understanding before you need it. When a breach hits, *you* have [72 hours to notify your supervisory authority](https://eur-lex.europa.eu/eli/reg/2016/679/oj) (Article 33(1)) from when *you* become aware. Your processor's duty (Article 33(2)) is to notify you "without undue delay" — the GDPR deliberately sets no hour count for them. Every hour the vendor sits on the news comes out of your 72. Which is why the number in the DPA matters: strong DPAs commit to notifying the controller within 24–48 hours. Weak ones say "without undue delay, and in any event within five (5) business days" — a clause that quietly guarantees you'll miss your own legal deadline. Read this number in every DPA you sign; negotiate it when you have leverage, and know your exposure when you don't.
+
+### 4. Deletion and return at contract end
+
+Article 28(3)(g): at the end of the relationship, the processor must **delete or return** the personal data — your choice, not theirs. What to check: is the choice actually yours? Is there a concrete deletion timeline? And read the backup carve-out closely — "data may persist in backups per our retention schedule" is only acceptable when that schedule is stated, bounded, and the backups stay protected until they expire. An unbounded backup exception is a data-retention clause disguised as an operational footnote.
+
+### 5. Instructions, audits, and assistance — the quiet clauses
+
+Three quick checks that separate the Commission-template grade from the boilerplate grade: the DPA should bind the processor to act **only on your documented instructions** (with the standard exception for what EU or member-state law requires — language the EDPB explicitly recommends keeping); it should grant real **audit and information rights** (SOC 2 reports plus a right to audit is the normal compromise — "our certifications constitute your sole audit right" is not); and it should commit the processor to **assist you** with data-subject requests and Articles 32–36 obligations, not just permit you to ask.
+
+| Clause | What Article 28 requires | Boilerplate red flag |
+| --- | --- | --- |
+| Sub-processors | Named list, change notification, objection right | "May change without notice" |
+| Transfers | Named, current mechanism (DPF / SCCs / adequacy) | "Appropriate safeguards apply" |
+| Breach notice | Without undue delay — DPA should pin hours | "Within 5 business days" |
+| End of contract | Delete **or** return, at your choice | Unbounded backup retention |
+| Instructions & audits | Documented instructions only; real audit rights | "Certifications are sole audit right" |
+
+<PullQuote>A DPA is the only document where your vendor tells you, in advance and in writing, exactly how they'll behave on your worst day. It's worth twenty minutes of reading before that day arrives.</PullQuote>
+
+## The checklist
+
+Before you sign with (or renew) any vendor that touches personal data:
+
+- **Map the DPA against Article 28(3)(a)–(h)** — every letter should have a matching clause; use the [Commission's 2021/915 clauses](https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj) as your benchmark for what "complete" looks like.
+- **Find the sub-processor list** and subscribe to its change notifications; confirm an objection right with a termination remedy exists.
+- **Confirm the transfer mechanism is named** — DPF certification (check the [official list](https://www.dataprivacyframework.gov/)), SCCs, or adequacy — and matches where the sub-processor list says data actually goes.
+- **Read the breach-notification number.** 24–48 hours: good. "Undue delay" with no number: mediocre. Multiple business days: negotiate or document the risk you're accepting.
+- **Check deletion-or-return is your choice**, with a stated timeline and a bounded backup carve-out.
+- **Verify audit rights survive** beyond "we'll send you our SOC 2."
+- **Record it all in your vendor register** — vendor, DPA date, sub-processor list URL, transfer mechanism, breach window. This is the "readily available at all times" record EDPB Opinion 22/2024 expects you to have, and it takes one spreadsheet row per vendor.
+
+None of this makes you a lawyer, and a genuinely negotiated enterprise deal deserves real legal review. But the majority of vendor DPAs are take-it-or-leave-it documents — and for those, the skill that matters isn't negotiation, it's knowing whether what you're taking is Article 28 or just its costume. Twenty minutes per vendor buys you that.

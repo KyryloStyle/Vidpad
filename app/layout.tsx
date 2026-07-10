@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
 import { AffiliateDisclosure } from "@/components/AffiliateDisclosure";
+import { LegalDisclaimer } from "@/components/LegalDisclaimer";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -22,18 +23,22 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL("https://vidpad.dev"),
   title: {
-    default: "vidpad.dev — Developer Media for European Developers",
+    default: "vidpad.dev — EU Regulation Explained for Online Business Owners",
     template: "%s | vidpad.dev",
   },
   description:
-    "Long-form articles on AI tools, developer careers, and privacy & security — written for developers building in Europe.",
+    "GDPR and EU e-commerce law in plain English for founders and small online businesses — every claim cited to the official source. Not legal advice.",
   keywords: [
-    "AI tools for developers",
-    "European developers",
-    "developer career",
+    "GDPR compliance small business",
+    "EU e-commerce law",
     "GDPR",
-    "privacy security",
-    "software engineering Europe",
+    "UK GDPR",
+    "data processing agreement",
+    "EU-US Data Privacy Framework",
+    "Digital Services Act",
+    "cookie consent",
+    "distance selling regulations",
+    "EU consumer rights online sellers",
   ],
   authors: [{ name: "Kyrylo Yurchenko", url: "https://vidpad.dev/about" }],
   creator: "vidpad.dev",
@@ -59,18 +64,18 @@ export const metadata: Metadata = {
     locale: "en_EU",
     url: "https://vidpad.dev",
     siteName: "vidpad.dev",
-    title: "vidpad.dev — Developer Media for European Developers",
+    title: "vidpad.dev — EU Regulation Explained for Online Business Owners",
     description:
-      "Long-form articles on AI tools, developer careers, and privacy & security — written for developers building in Europe.",
+      "GDPR and EU e-commerce law in plain English for founders and small online businesses — every claim cited to the official source.",
     images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "vidpad.dev" }],
   },
   twitter: {
     card: "summary_large_image",
     site: "@kyryloyurchenko",
     creator: "@kyryloyurchenko",
-    title: "vidpad.dev — Developer Media for European Developers",
+    title: "vidpad.dev — EU Regulation Explained for Online Business Owners",
     description:
-      "Long-form articles on AI tools, developer careers, and privacy & security — written for developers building in Europe.",
+      "GDPR and EU e-commerce law in plain English for founders and small online businesses — every claim cited to the official source.",
     images: ["/og-image.jpg"],
   },
 };
@@ -113,7 +118,7 @@ function SiteFooter() {
               />
             </Link>
             <p className="mb-5 text-sm leading-relaxed text-gray-500">
-              Developer media for European developers — honest, long-form writing on AI tools, career moves, and privacy by design.
+              EU regulation in plain English for online business owners — GDPR, data privacy, e-commerce and consumer law, always cited to the official source.
             </p>
             <div className="flex items-center gap-4 text-gray-400">
               <a
@@ -160,8 +165,11 @@ function SiteFooter() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 flex flex-col gap-2 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <AffiliateDisclosure />
+        <div className="mt-10 flex flex-col gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-2 sm:text-left">
+            <LegalDisclaimer variant="footer" />
+            <AffiliateDisclosure />
+          </div>
           <p className="shrink-0 text-xs text-gray-400">© {new Date().getFullYear()} vidpad.dev</p>
         </div>
       </div>

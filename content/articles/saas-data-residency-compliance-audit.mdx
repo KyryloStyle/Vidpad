@@ -4,13 +4,13 @@ slug: saas-data-residency-compliance-audit
 date: 2026-06-14
 updated: 2026-06-14
 author: kyrylo
-topic: Privacy & Security
+topic: GDPR & Data Privacy
 excerpt: "Most SaaS products leak data outside the EU without the founders knowing. Here's a step-by-step audit you can run today."
 ---
 
-Almost every small EU SaaS I've audited leaks personal data outside the EU somewhere — and the founder is usually surprised by where. Not maliciously, not negligently. It's just that `npm install`-ing your way to a product means inheriting a dozen vendors' default regions, and those defaults overwhelmingly point at `us-east-1`.
+Almost every small EU SaaS leaks personal data outside the EU somewhere — and the founder is usually the last to know. Not maliciously, not negligently. It's just that building a product on modern SaaS tools means inheriting a dozen vendors' default settings, and those defaults overwhelmingly point at US data centres.
 
-The good news: you can find every one of those leaks in an afternoon. You don't need a consultant or a six-figure compliance platform. You need a terminal, your vendor list, and a few hours. This is the exact process I run, in the order I run it.
+The good news: you can find every one of those leaks in an afternoon. You don't need a consultant or a six-figure compliance platform. You need your vendor list, access to your own dashboards, and a few hours. This is the exact process, step by step, in the order that surfaces problems fastest.
 
 ## Why this matters right now
 
@@ -30,7 +30,7 @@ Third, the **EU AI Act** hits its most structural milestone on **2 August 2026**
 
 ## What "data residency" actually means
 
-Most developers think data residency means "my database is in Frankfurt." That's *storage* location, and it's maybe a third of the picture.
+Most founders think data residency means "my database is in Frankfurt." That's *storage* location, and it's maybe a third of the picture.
 
 Residency is about where personal data is **stored**, **processed**, *and* **transmitted through** — including transiently. Your Postgres can sit in `eu-central-1` while your serverless functions execute in Virginia, your error tracker buffers stack traces (with user emails in them) in the US, and your LLM call ships the user's prompt to an American endpoint. Storage in the EU, processing in the US. That's still a transfer.
 
@@ -44,7 +44,7 @@ You can't audit what you can't see. Start by building a brutally simple inventor
 
 ### List every outbound connection
 
-Open your codebase and grep for the egress. You're looking for every external hostname your app talks to.
+Start with your codebase — you're looking for every external hostname your product talks to. If you're not the one writing the code, hand these commands to whoever is; they take a few minutes to run.
 
 <Terminal title="find every external endpoint in your code">
 {"# every http(s) call site\ngrep -rEi \"https?://[a-z0-9.-]+\" src/ | grep -vE \"localhost|127.0.0.1\" | sort -u\n\n# every third-party SDK you pull in\ncat package.json | jq '.dependencies'\n\n# anything reading API keys (each key = a vendor that gets your data)\ngrep -rEi \"(_API_KEY|_TOKEN|_SECRET|DSN)\" .env.example"}
@@ -62,7 +62,7 @@ Not every vendor sees personal data, and the ones that don't can come off your p
 
 ## Phase 2 — Audit your third-party services
 
-This is where the leaks live. Go vendor by vendor and answer one question: *does this service offer EU processing, and am I using it?* Here are the usual suspects I find on nearly every audit.
+This is where the leaks live. Go vendor by vendor and answer one question: *does this service offer EU processing, and am I using it?* Here are the usual suspects that show up on nearly every audit.
 
 ### Analytics
 
@@ -91,7 +91,7 @@ Transactional email is sneaky because the recipient address *is* personal data a
 This is the one most 2026 audits surface. If you call `OpenAI`, you're shipping user content to an American endpoint *by default* — but OpenAI now offers EU data residency via `eu.api.openai.com`. Swap the base URL and you've closed a major gap.
 
 <Insight>
-**Gotcha I keep hitting:** if you route OpenAI through `Vercel AI Gateway`, you currently *cannot* force the EU endpoint — the Gateway routes to the default US API. You're choosing between Gateway features and EU residency until that lands. Calling the EU endpoint directly, or using an EU-native model like **Mistral** (France) or **AWS Bedrock** with an EU inference profile, sidesteps it.
+**A gotcha worth knowing:** if you route OpenAI through `Vercel AI Gateway`, you currently *cannot* force the EU endpoint — the Gateway routes to the default US API. You're choosing between Gateway features and EU residency until that lands. Calling the EU endpoint directly, or using an EU-native model like **Mistral** (France) or **AWS Bedrock** with an EU inference profile, sidesteps it.
 </Insight>
 
 ## Phase 3 — Check your cloud infrastructure
@@ -100,7 +100,7 @@ Your own infra has defaults that betray you too.
 
 ### The Vercel function default that catches everyone
 
-Here's the single most common finding I have. Vercel Functions execute in **Washington, D.C. (`iad1`) by default for every new project.** Your database can be in Frankfurt while every function that reads it runs in Virginia — processing EU personal data in the US on every request.
+Here's the single most common finding of this entire audit. Vercel Functions execute in **Washington, D.C. (`iad1`) by default for every new project.** Your database can be in Frankfurt while every function that reads it runs in Virginia — processing EU personal data in the US on every request.
 
 Pin it explicitly:
 
@@ -148,7 +148,7 @@ If the vendor is **DPF-certified**, transfers to it are treated like transfers t
 
 ## Quick wins vs. sprint work
 
-Here's how the findings sort, in the order I'd ship them.
+Here's how the findings sort, in the order worth shipping them.
 
 **Quick wins — today:**
 
@@ -187,4 +187,4 @@ Healthcare, finance, government, and large enterprise buyers will ask where the 
 Every prompt is a data transfer. Pin to `eu.api.openai.com`, an EU **Mistral** deployment, or **Bedrock** with an EU inference profile, and add the AI vendor to your DPA list. With the AI Act's August 2026 milestone live, document your data governance now — it's cheaper than retrofitting it under scrutiny.
 </VerdictCard>
 
-The whole point of doing this in an afternoon is that the alternative is doing it never. You will not find a calmer week. Open your terminal, grep your egress, fill in the four-column table, and ship the quick wins before you close the laptop. The sprint work can wait for a planning cycle — but knowing exactly where your data goes shouldn't.
+The whole point of doing this in an afternoon is that the alternative is doing it never. You will not find a calmer week. Pull up your vendor list, run the checks, fill in the four-column table, and ship the quick wins before you close the laptop. The sprint work can wait for a planning cycle — but knowing exactly where your customers' data goes shouldn't.

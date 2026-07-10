@@ -6,7 +6,7 @@ import { getAllArticles, type ArticleMeta } from "@/lib/mdx";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "vidpad.dev is developer media for European developers — honest, long-form writing on AI tools, developer careers, and privacy & security.",
+    "vidpad.dev explains EU regulation for online business owners — GDPR, data privacy, e-commerce and consumer protection law in plain English, cited to official sources.",
 };
 
 export default function AboutPage() {
@@ -31,25 +31,25 @@ function MissionSection({ latest }: { latest: ArticleMeta }) {
               About vidpad
             </p>
             <h1 className="mb-7 font-display text-5xl font-bold leading-[1.05] tracking-tight text-gray-900 sm:text-6xl">
-              Dev media for the{" "}
+              EU regulation, in{" "}
               <span className="relative inline-block">
-                <span className="relative z-10">European</span>
+                <span className="relative z-10">plain English</span>
                 <span
                   aria-hidden
                   className="absolute inset-x-0 bottom-1 -z-0 h-3 rounded-sm opacity-40"
                   style={{ background: "#F5C518" }}
                 />
-              </span>{" "}
-              developer.
+              </span>
+              , for business owners.
             </h1>
             <p className="mb-5 text-xl leading-relaxed text-gray-600">
-              The questions European developers are actually asking aren&apos;t being answered by San Francisco tech blogs. Which AI tools change how you work — and which are a distraction? How do you build a career when the industry is being restructured in real time? What does the EU AI Act mean for the product you&apos;re shipping next quarter?
+              If you run a SaaS or an online shop that serves EU or UK customers, you&apos;re regulated — by GDPR, by consumer-protection law, by a steady stream of new rules with real fines attached. Big companies have legal teams to read all of it. You have vidpad.
             </p>
             <p className="mb-5 text-lg leading-relaxed text-gray-500">
-              vidpad covers AI tools, developer careers, and privacy & security — three topics that are deeply intertwined for anyone building software in Europe right now.
+              We cover two things and cover them properly: GDPR & data privacy, and e-commerce & consumer protection — for solo founders and small teams selling online in the EU and UK.
             </p>
             <p className="text-lg leading-relaxed text-gray-500">
-              No press releases, no benchmarks paid for by the vendor. Long-form writing, published when there&apos;s something worth saying.
+              Every article is built from the primary sources — the regulation text, EDPB guidance, court rulings, official EU and UK government pages — and links to them, so you never have to take our word for what the law says.
             </p>
           </div>
 
@@ -93,18 +93,13 @@ function MissionSection({ latest }: { latest: ArticleMeta }) {
 function WhyEuropeSection() {
   const pillars = [
     {
-      label: "AI tools",
-      body: "Not benchmarks and demos — real usage. vidpad covers AI coding tools through the lens of production: where they genuinely save time, where they introduce subtle bugs, and what it actually costs when they get something wrong in your codebase.",
+      label: "GDPR & Data Privacy",
+      body: "What GDPR and UK GDPR actually require from a small online business: data processing agreements, breach notification, cookie and consent rules, and cross-border transfers to US vendors (the EU-US Data Privacy Framework, Schrems II and whatever comes after it). Sourced from the regulation text, EDPB guidance, ICO guidance, and court rulings — not opinion.",
       accent: true,
     },
     {
-      label: "Career",
-      body: "AI is compressing some roles and creating others. vidpad writes about developer careers without the hype: how to position yourself in a market that's changing faster than job boards can track, and how European hiring differs from what US tech media projects.",
-      accent: false,
-    },
-    {
-      label: "Privacy & Security",
-      body: "European developers don't get to treat GDPR, the EU AI Act, or data residency as afterthoughts. vidpad covers what these regulations mean as engineering constraints — the architecture decisions they force, the tools that handle them well, and the tradeoffs nobody talks about.",
+      label: "E-Commerce & Consumer Protection",
+      body: "The rules for selling online to EU and UK consumers: the Digital Services Act, distance-selling and returns law, consumer rights, and the steady stream of new obligations landing on online sellers. Every claim traces to official EU and UK government sources, so you can check the law itself rather than trusting a blog post.",
       accent: false,
     },
   ];
@@ -113,7 +108,7 @@ function WhyEuropeSection() {
     <section className="border-b border-gray-100 bg-gray-50/50 px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <h2 className="mb-12 font-display text-4xl font-bold text-gray-900">What vidpad covers</h2>
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2">
           {pillars.map((p) => (
             <div
               key={p.label}
@@ -157,10 +152,13 @@ function FounderSection() {
             <p className="text-sm font-semibold text-gray-900">Kyrylo Yurchenko</p>
             <p className="mb-3 text-sm text-gray-500">CEO & Founder, vidpad.dev</p>
             <p className="mb-3 text-sm leading-relaxed text-gray-500">
-              Kyrylo is a Ukrainian software engineer living and working in Germany. He&apos;s been building with AI coding tools since before most companies had a policy about them, and has watched the developer landscape shift faster than any job board or publication has been able to keep up with.
+              Kyrylo is a Ukrainian founder living and working in Germany. Running his own online business under EU rules meant dealing with GDPR, data-transfer agreements, and e-commerce compliance personally — without a legal department to hand it to. vidpad is the resource he wished existed while doing it.
+            </p>
+            <p className="mb-3 text-sm leading-relaxed text-gray-500">
+              He is not a lawyer, and vidpad never asks you to take his word for anything. Every article is built on primary sources — the regulation text, EDPB and ICO guidance, court rulings, official EU and UK pages — linked inline so you can verify each claim yourself.
             </p>
             <p className="text-sm leading-relaxed text-gray-500">
-              We started vidpad because the media we wanted to read didn&apos;t exist: honest takes on AI tools from people who use them daily, career writing that accounts for how European companies actually hire, and security coverage that treats regulation as an engineering constraint — not a legal footnote. Everything we publish is based on things we&apos;ve built, tested, or broken.
+              Everything on vidpad.dev is educational information, not legal advice. For decisions about your specific business, consult a qualified legal professional.
             </p>
           </div>
 
